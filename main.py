@@ -1,5 +1,6 @@
 def arrodonir_2_decimals(valor: number):
     return Math.round(valor * 100) / 100
+ultim_error = ""
 scene.set_background_image(img("""
     7777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777
     7777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777
@@ -122,7 +123,6 @@ scene.set_background_image(img("""
     7777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777
     7777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777
     """))
-ultim_error = ""
 NOMS_PRODUCTES = ["Gallina (1u)",
     "Patata (1.5kg)",
     "Cabra (1u)",
@@ -131,3 +131,45 @@ NOMS_PRODUCTES = ["Gallina (1u)",
 KG_LLENYA_PRODUCTE = [6, 2, 5, 3, 12]
 NOMES_ENTERS = [True, False, True, True, True]
 NUM_PRODUCTES = 5
+
+def validar_quantitat(idx: number, quantitat: number, es_llenya: bool = False):
+    """Retorna '' si és vàlid, o un missatge d'error."""
+    if idx < 0 or idx >= NUM_PRODUCTES:
+        return "Producte no vàlid."
+    if quantitat <= 0:
+        return "Error: cal un valor > 0."
+    if not es_llenya and NOMES_ENTERS[idx] and (quantitat % 1 != 0):
+        return "Error: animals/ous només sencers."
+    return ""
+
+
+def calcular_producte_a_llenya(idx: number, unitats: number):
+    """Retorna kg de llenya arrodonits, o -1 si hi ha error."""
+    global ultim_error
+    err = validar_quantitat(idx, unitats, False)
+    if err != "":
+        ultim_error = err
+        return -1
+    ultim_error = ""
+    total = unitats * KG_LLENYA_PRODUCTE[idx]
+    return arrodonir_2_decimals(total)
+
+
+def calcular_llenya_a_producte(idx: number, kg_llenya: number):
+    """Repte extra: retorna unitats arrodonides, o -1 si hi ha error."""
+    global ultim_error
+    err = validar_quantitat(idx, kg_llenya, True)
+    if err != "":
+        ultim_error = err
+        return -1
+    ultim_error = ""
+    unitats = kg_llenya / KG_LLENYA_PRODUCTE[idx]
+    return arrodonir_2_decimals(unitats)
+
+
+def calcular_producte_a_producte(idx_origen: number, idx_desti: number, unitats: number):
+    """Repte extra: canvi entre dos productes via llenya."""
+    kg = calcular_producte_a_llenya(idx_origen, unitats)
+    if kg < 0:
+        return -1
+    return calcular_llenya_a_producte(idx_desti, kg)

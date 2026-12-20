@@ -1,6 +1,7 @@
-function arrodonir_2_decimals (valor: number) {
+function arrodonir_2_decimals(valor: number): number {
     return Math.round(valor * 100) / 100
 }
+
 let ultim_error = ""
 scene.setBackgroundImage(img`
     7777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777
@@ -124,25 +125,62 @@ scene.setBackgroundImage(img`
     7777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777
     7777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777
     `)
-let NOMS_PRODUCTES = [
-"Gallina (1u)",
-"Patata (1.5kg)",
-"Cabra (1u)",
-"Ous (12u)",
-"Cavall (1u)"
-]
-let KG_LLENYA_PRODUCTE = [
-6,
-2,
-5,
-3,
-12
-]
-let NOMES_ENTERS = [
-true,
-false,
-true,
-true,
-true
-]
+let NOMS_PRODUCTES = ["Gallina (1u)", "Patata (1.5kg)", "Cabra (1u)", "Ous (12u)", "Cavall (1u)"]
+let KG_LLENYA_PRODUCTE = [6, 2, 5, 3, 12]
+let NOMES_ENTERS = [true, false, true, true, true]
 let NUM_PRODUCTES = 5
+function validar_quantitat(idx: number, quantitat: number, es_llenya: boolean = false): string {
+    /** Retorna '' si és vàlid, o un missatge d'error. */
+    if (idx < 0 || idx >= NUM_PRODUCTES) {
+        return "Producte no vàlid."
+    }
+    
+    if (quantitat <= 0) {
+        return "Error: cal un valor > 0."
+    }
+    
+    if (!es_llenya && NOMES_ENTERS[idx] && quantitat % 1 != 0) {
+        return "Error: animals/ous només sencers."
+    }
+    
+    return ""
+}
+
+function calcular_producte_a_llenya(idx: number, unitats: number): number {
+    /** Retorna kg de llenya arrodonits, o -1 si hi ha error. */
+    
+    let err = validar_quantitat(idx, unitats, false)
+    if (err != "") {
+        ultim_error = err
+        return -1
+    }
+    
+    ultim_error = ""
+    let total = unitats * KG_LLENYA_PRODUCTE[idx]
+    return arrodonir_2_decimals(total)
+}
+
+function calcular_llenya_a_producte(idx: number, kg_llenya: number): number {
+    /** Repte extra: retorna unitats arrodonides, o -1 si hi ha error. */
+    
+    let err = validar_quantitat(idx, kg_llenya, true)
+    if (err != "") {
+        ultim_error = err
+        return -1
+    }
+    
+    ultim_error = ""
+    let unitats = kg_llenya / KG_LLENYA_PRODUCTE[idx]
+    return arrodonir_2_decimals(unitats)
+}
+
+function calcular_producte_a_producte(idx_origen: number, idx_desti: number, unitats: number): number {
+    /** Repte extra: canvi entre dos productes via llenya. */
+    let kg = calcular_producte_a_llenya(idx_origen, unitats)
+    if (kg < 0) {
+        return -1
+    }
+    
+    return calcular_llenya_a_producte(idx_desti, kg)
+}
+
