@@ -24,3 +24,6 @@ Para editar este repositorio en MakeCode.
 
 * for PXT/arcade
 <script src="https://makecode.com/gh-pages-embed.js"></script><script>makeCodeRender("{{ site.makecode.home_url }}", "{{ site.github.owner_name }}/{{ site.github.repository_name }}");</script>
+
+## Capturas de la GUI
+Consulta las capturas del simulador en [CAPTURAS_README.md](./CAPTURAS_README.md).
