@@ -173,3 +173,57 @@ def calcular_producte_a_producte(idx_origen: number, idx_desti: number, unitats:
     if kg < 0:
         return -1
     return calcular_llenya_a_producte(idx_desti, kg)
+
+def mostrar_llista_productes():
+    text = "PRODUCTES (base: kg llenya de pi)\n"
+    for i in range(NUM_PRODUCTES):
+        text += "" + (i + 1) + ". " + NOMS_PRODUCTES[i] + " = " + KG_LLENYA_PRODUCTE[i] + " kg\n"
+    game.show_long_text(text, DialogLayout.FULL)
+
+
+def flux_producte_a_llenya():
+    mostrar_llista_productes()
+    idx = game.ask_for_number("Num. producte (1-5):") - 1
+    unitats = game.ask_for_number("Quantes unitats / kg?")
+    res = calcular_producte_a_llenya(idx, unitats)
+    if res < 0:
+        game.splash("ERROR", ultim_error)
+    else:
+        game.splash(
+            "" + unitats + " x " + NOMS_PRODUCTES[idx],
+            "= " + res + " kg llenya de pi"
+        )
+
+
+def flux_llenya_a_producte():
+    mostrar_llista_productes()
+    idx = game.ask_for_number("Num. producte (1-5):") - 1
+    kg = game.ask_for_number("Quants kg de llenya?")
+    res = calcular_llenya_a_producte(idx, kg)
+    if res < 0:
+        game.splash("ERROR", ultim_error)
+    else:
+        game.splash(
+            "" + kg + " kg llenya de pi",
+            "= " + res + " x " + NOMS_PRODUCTES[idx]
+        )
+
+
+def executar_menu():
+    opcio = game.ask_for_number("1: Prod->Llenya | 2: Llenya->Prod | 3: Llista")
+    if opcio == 1:
+        flux_producte_a_llenya()
+    elif opcio == 2:
+        flux_llenya_a_producte()
+    elif opcio == 3:
+        mostrar_llista_productes()
+    else:
+        game.splash("Opcio no valida", "Tria 1, 2 o 3")
+
+
+def on_a_pressed():
+    executar_menu()
+
+
+controller.A.on_event(ControllerButtonEvent.PRESSED, on_a_pressed)
+game.splash("MERCAT RURAL", "Prem A per obrir el menu")
