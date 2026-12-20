@@ -1,8 +1,93 @@
-function arrodonir_2_decimals(valor: number): number {
+function flux_llenya_a_producte () {
+    mostrar_llista_productes()
+    idx2 = game.askForNumber("Num. producte (1-5):") - 1
+    kg2 = game.askForNumber("Quants kg de llenya?")
+    res2 = calcular_llenya_a_producte(idx2, kg2)
+    if (res2 < 0) {
+        game.splash("ERROR", ultim_error)
+    } else {
+        game.splash("" + kg2 + " kg llenya de pi", "= " + res2 + " x " + NOMS_PRODUCTES[idx2])
+    }
+}
+function flux_producte_a_llenya () {
+    mostrar_llista_productes()
+    idx = game.askForNumber("Num. producte (1-5):") - 1
+    unitats2 = game.askForNumber("Quantes unitats / kg?")
+    res = calcular_producte_a_llenya(idx, unitats2)
+    if (res < 0) {
+        game.splash("ERROR", ultim_error)
+    } else {
+        game.splash("" + unitats2 + " x " + NOMS_PRODUCTES[idx], "= " + res + " kg llenya de pi")
+    }
+}
+function mostrar_llista_productes () {
+    let text = `PRODUCTES (base: kg llenya de pi)
+`
+for (let i = 0; i <= NUM_PRODUCTES - 1; i++) {
+        text = "" + text + "" + (i + 1) + ". " + NOMS_PRODUCTES[i] + " = " + KG_LLENYA_PRODUCTE[i] + " kg\n"
+    }
+    game.showLongText(text, DialogLayout.Full)
+}
+function arrodonir_2_decimals (valor: number) {
     return Math.round(valor * 100) / 100
 }
-
+function calcular_producte_a_llenya (idx: number, unitats: number) {
+    let err = validar_quantitat(idx, unitats, false)
+if (err != "") {
+        ultim_error = err
+        return -1
+    }
+    ultim_error = ""
+    total = unitats * KG_LLENYA_PRODUCTE[idx]
+    return arrodonir_2_decimals(total)
+}
+controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
+    executar_menu()
+})
+function calcular_llenya_a_producte (idx: number, kg_llenya: number) {
+    let err2 = validar_quantitat(idx, kg_llenya, true)
+if (err2 != "") {
+        ultim_error = err2
+        return -1
+    }
+    ultim_error = ""
+    unitats = kg_llenya / KG_LLENYA_PRODUCTE[idx]
+    return arrodonir_2_decimals(unitats)
+}
+function calcular_producte_a_producte (idx_origen: number, idx_desti: number, unitats: number) {
+    // Repte extra: canvi entre dos productes via llenya.
+    kg = calcular_producte_a_llenya(idx_origen, unitats)
+    if (kg < 0) {
+        return -1
+    }
+    return calcular_llenya_a_producte(idx_desti, kg)
+}
+function executar_menu () {
+    opcio = game.askForNumber("1: Prod->Llenya | 2: Llenya->Prod | 3: Llista")
+    if (opcio == 1) {
+        flux_producte_a_llenya()
+    } else if (opcio == 2) {
+        flux_llenya_a_producte()
+    } else if (opcio == 3) {
+        mostrar_llista_productes()
+    } else {
+        game.splash("Opcio no valida", "Tria 1, 2 o 3")
+    }
+}
+let opcio = 0
+let kg = 0
+let unitats = 0
+let total = 0
+let res = 0
+let unitats2 = 0
+let idx = 0
 let ultim_error = ""
+let res2 = 0
+let kg2 = 0
+let idx2 = 0
+let NUM_PRODUCTES = 0
+let KG_LLENYA_PRODUCTE: number[] = []
+let NOMS_PRODUCTES: string[] = []
 scene.setBackgroundImage(img`
     7777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777
     7777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777
@@ -125,10 +210,28 @@ scene.setBackgroundImage(img`
     7777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777
     7777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777
     `)
-let NOMS_PRODUCTES = ["Gallina (1u)", "Patata (1.5kg)", "Cabra (1u)", "Ous (12u)", "Cavall (1u)"]
-let KG_LLENYA_PRODUCTE = [6, 2, 5, 3, 12]
-let NOMES_ENTERS = [true, false, true, true, true]
-let NUM_PRODUCTES = 5
+NOMS_PRODUCTES = [
+"Gallina (1u)",
+"Patata (1.5kg)",
+"Cabra (1u)",
+"Ous (12u)",
+"Cavall (1u)"
+]
+KG_LLENYA_PRODUCTE = [
+6,
+2,
+5,
+3,
+12
+]
+let NOMES_ENTERS = [
+true,
+false,
+true,
+true,
+true
+]
+NUM_PRODUCTES = 5
 function validar_quantitat(idx: number, quantitat: number, es_llenya: boolean = false): string {
     /** Retorna '' si és vàlid, o un missatge d'error. */
     if (idx < 0 || idx >= NUM_PRODUCTES) {
@@ -145,95 +248,4 @@ function validar_quantitat(idx: number, quantitat: number, es_llenya: boolean = 
     
     return ""
 }
-
-function calcular_producte_a_llenya(idx: number, unitats: number): number {
-    /** Retorna kg de llenya arrodonits, o -1 si hi ha error. */
-    
-    let err = validar_quantitat(idx, unitats, false)
-    if (err != "") {
-        ultim_error = err
-        return -1
-    }
-    
-    ultim_error = ""
-    let total = unitats * KG_LLENYA_PRODUCTE[idx]
-    return arrodonir_2_decimals(total)
-}
-
-function calcular_llenya_a_producte(idx: number, kg_llenya: number): number {
-    /** Repte extra: retorna unitats arrodonides, o -1 si hi ha error. */
-    
-    let err = validar_quantitat(idx, kg_llenya, true)
-    if (err != "") {
-        ultim_error = err
-        return -1
-    }
-    
-    ultim_error = ""
-    let unitats = kg_llenya / KG_LLENYA_PRODUCTE[idx]
-    return arrodonir_2_decimals(unitats)
-}
-
-function calcular_producte_a_producte(idx_origen: number, idx_desti: number, unitats: number): number {
-    /** Repte extra: canvi entre dos productes via llenya. */
-    let kg = calcular_producte_a_llenya(idx_origen, unitats)
-    if (kg < 0) {
-        return -1
-    }
-    
-    return calcular_llenya_a_producte(idx_desti, kg)
-}
-
-function mostrar_llista_productes() {
-    let text = `PRODUCTES (base: kg llenya de pi)
-`
-    for (let i = 0; i < NUM_PRODUCTES; i++) {
-        text += "" + (i + 1) + ". " + NOMS_PRODUCTES[i] + " = " + KG_LLENYA_PRODUCTE[i] + " kg\n"
-    }
-    game.showLongText(text, DialogLayout.Full)
-}
-
-function flux_producte_a_llenya() {
-    mostrar_llista_productes()
-    let idx = game.askForNumber("Num. producte (1-5):") - 1
-    let unitats = game.askForNumber("Quantes unitats / kg?")
-    let res = calcular_producte_a_llenya(idx, unitats)
-    if (res < 0) {
-        game.splash("ERROR", ultim_error)
-    } else {
-        game.splash("" + unitats + " x " + NOMS_PRODUCTES[idx], "= " + res + " kg llenya de pi")
-    }
-    
-}
-
-function flux_llenya_a_producte() {
-    mostrar_llista_productes()
-    let idx = game.askForNumber("Num. producte (1-5):") - 1
-    let kg = game.askForNumber("Quants kg de llenya?")
-    let res = calcular_llenya_a_producte(idx, kg)
-    if (res < 0) {
-        game.splash("ERROR", ultim_error)
-    } else {
-        game.splash("" + kg + " kg llenya de pi", "= " + res + " x " + NOMS_PRODUCTES[idx])
-    }
-    
-}
-
-function executar_menu() {
-    let opcio = game.askForNumber("1: Prod->Llenya | 2: Llenya->Prod | 3: Llista")
-    if (opcio == 1) {
-        flux_producte_a_llenya()
-    } else if (opcio == 2) {
-        flux_llenya_a_producte()
-    } else if (opcio == 3) {
-        mostrar_llista_productes()
-    } else {
-        game.splash("Opcio no valida", "Tria 1, 2 o 3")
-    }
-    
-}
-
-controller.A.onEvent(ControllerButtonEvent.Pressed, function on_a_pressed() {
-    executar_menu()
-})
 game.splash("MERCAT RURAL", "Prem A per obrir el menu")
